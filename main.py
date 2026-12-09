@@ -37,12 +37,14 @@ SIZING_HEADROOM_NUM, SIZING_HEADROOM_DEN = 100, 100  # no haircut: buy min(cap, 
 MAX_SLIPPAGE_BPS = 10_000            # curve math is exact; never refuse our own exit
 
 FRESH_SLOTS = 40                     # enter only this soon after the coin's first trade
-MIN_BUYS = 3                         # at least this many prints before we step in
+MIN_BUYS = 2                         # at least this many prints before we step in
 RISE_NUM, RISE_DEN = 100, 100        # price must not be below the first print
-ONE_SIDE_DIV = 4                     # sells must stay under buys // 3
-ENTRY_BUDGET = 15                    # hard cap on entries over the whole run: scarcity is survival
+ONE_SIDE_DIV = 3                     # sells must stay under buys // 3
+MIN_TRADES = 10                      # curve.trades at least this: real activity before we trust the read
+MIN_MARKUP_NUM, MIN_MARKUP_DEN = 115, 100  # quote reserves >=15% above the create-time level
+ENTRY_BUDGET = 20                    # hard cap on entries over the whole run: scarcity is survival
 
-LADDER = ((1_200, 1_000, 1, 1),)     # +15%: exit all
+LADDER = ((1_100, 1_000, 1, 1),)     # +15%: exit all
 STOP_NUM, STOP_DEN = 920, 1_000      # -8%
 TSTOP_SLOTS = 150
 SLEEVE_SL_NUM, SLEEVE_SL_DEN = 850, 1_000   # sleeve hard stop
@@ -192,6 +194,12 @@ def on_batch(state, batch):
         if slot - first_slot > FRESH_SLOTS:
             continue
         if buys < MIN_BUYS or sells * ONE_SIDE_DIV >= buys:
+            continue
+        if curve.trades < MIN_TRADES:
+            continue
+        create_quote = int(e.get("virtual_quote_reserves", 0) or 0)
+        if create_quote <= 0 or \
+           curve.virtual_quote_reserves * MIN_MARKUP_DEN < create_quote * MIN_MARKUP_NUM:
             continue
         if used[0] >= ENTRY_BUDGET:
             continue

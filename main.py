@@ -42,7 +42,7 @@ RISE_NUM, RISE_DEN = 100, 100        # price must not be below the first print
 ONE_SIDE_DIV = 3                     # sells must stay under buys // 3
 MIN_TRADES = 10                      # curve.trades at least this: real activity before we trust the read
 MIN_MARKUP_NUM, MIN_MARKUP_DEN = 115, 100  # quote reserves >=15% above the create-time level
-ENTRY_BUDGET = 12                    # hard cap on entries over the whole run: scarcity is survival
+ENTRY_BUDGET = 20                    # hard cap on entries over the whole run: scarcity is survival
 
 LADDER = ((1_100, 1_000, 1, 1),)     # +15%: exit all
 STOP_NUM, STOP_DEN = 920, 1_000      # -8%
@@ -50,7 +50,7 @@ TSTOP_SLOTS = 150
 SLEEVE_SL_NUM, SLEEVE_SL_DEN = 850, 1_000   # sleeve hard stop
 SLEEVE_TP_NUM, SLEEVE_TP_DEN = 1_300, 1_000  # sleeve take profit
 SLEEVE_AGE_SLOTS = 150               # sleeve time stop
-SLEEVE_BUDGET = 20                   # sleeve entries over the run
+SLEEVE_BUDGET = 30                   # sleeve entries over the run
 SLEEVE_MAX_OPEN = 2                  # at most this many sleeve positions at once
 SLEEVE_GAP_SLOTS = 50                # pace sleeve entries
 SLEEVE_WINDOW_SLOTS = 40             # sleeve entry window from the coin's first trade
@@ -196,6 +196,10 @@ def on_batch(state, batch):
         if buys < MIN_BUYS or sells * ONE_SIDE_DIV >= buys:
             continue
         if curve.trades < MIN_TRADES:
+            continue
+        create_quote = int(e.get("virtual_quote_reserves", 0) or 0)
+        if create_quote <= 0 or \
+           curve.virtual_quote_reserves * MIN_MARKUP_DEN < create_quote * MIN_MARKUP_NUM:
             continue
         if used[0] >= ENTRY_BUDGET:
             continue

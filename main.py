@@ -37,12 +37,12 @@ SIZING_HEADROOM_NUM, SIZING_HEADROOM_DEN = 100, 100  # no haircut: buy min(cap, 
 MAX_SLIPPAGE_BPS = 10_000            # curve math is exact; never refuse our own exit
 
 FRESH_SLOTS = 40                     # enter only this soon after the coin's first trade
-MIN_BUYS = 2                         # at least this many prints before we step in
+MIN_BUYS = 3                         # at least this many prints before we step in
 RISE_NUM, RISE_DEN = 100, 100        # price must not be below the first print
-ONE_SIDE_DIV = 3                     # sells must stay under buys // 3
-ENTRY_BUDGET = 20                    # hard cap on entries over the whole run: scarcity is survival
+ONE_SIDE_DIV = 4                     # sells must stay under buys // 3
+ENTRY_BUDGET = 15                    # hard cap on entries over the whole run: scarcity is survival
 
-LADDER = ((1_150, 1_000, 1, 1),)     # +15%: exit all
+LADDER = ((1_200, 1_000, 1, 1),)     # +15%: exit all
 STOP_NUM, STOP_DEN = 920, 1_000      # -8%
 TSTOP_SLOTS = 150
 SLEEVE_SL_NUM, SLEEVE_SL_DEN = 850, 1_000   # sleeve hard stop

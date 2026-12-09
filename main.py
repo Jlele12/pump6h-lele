@@ -195,7 +195,7 @@ def on_batch(state, batch):
             v[2] += 1
         if mint in state.positions or mint in entry:
             continue
-        first_slot, buys, sells, first_price, vol = v
+        first_slot, buys, sells, first_price, vol = v[:5]
         if slot - first_slot > FRESH_SLOTS:
             continue
         if buys < MIN_BUYS or sells * ONE_SIDE_DIV >= buys:
@@ -243,7 +243,7 @@ def on_batch(state, batch):
             v = seen.get(mint)
             if v is None:
                 continue
-            first_slot, buys, sells, first_price, vol = v
+            first_slot, buys, sells, first_price, vol = v[:5]
             if slot - first_slot > SLEEVE_WINDOW_SLOTS or buys < 1 or sells > buys:
                 continue
             price = curve_price(curve)

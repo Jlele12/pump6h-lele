@@ -45,8 +45,8 @@ MIN_MARKUP_NUM, MIN_MARKUP_DEN = 115, 100  # quote reserves >=15% above the crea
 ENTRY_BUDGET = 20                    # hard cap on entries over the whole run: scarcity is survival
 
 LADDER = ((1_100, 1_000, 1, 1),)     # +15%: exit all
-STOP_NUM, STOP_DEN = 920, 1_000      # -8%
-TSTOP_SLOTS = 150
+STOP_NUM, STOP_DEN = 950, 1_000      # -5%
+TSTOP_SLOTS = 100
 SLEEVE_SL_NUM, SLEEVE_SL_DEN = 850, 1_000   # sleeve hard stop
 SLEEVE_TP_NUM, SLEEVE_TP_DEN = 1_300, 1_000  # sleeve take profit
 SLEEVE_AGE_SLOTS = 150               # sleeve time stop
@@ -195,7 +195,7 @@ def on_batch(state, batch):
             v[2] += 1
         if mint in state.positions or mint in entry:
             continue
-        first_slot, buys, sells, first_price, vol = v[:5]
+        first_slot, buys, sells, first_price, vol = v
         if slot - first_slot > FRESH_SLOTS:
             continue
         if buys < MIN_BUYS or sells * ONE_SIDE_DIV >= buys:
@@ -243,7 +243,7 @@ def on_batch(state, batch):
             v = seen.get(mint)
             if v is None:
                 continue
-            first_slot, buys, sells, first_price, vol = v[:5]
+            first_slot, buys, sells, first_price, vol = v
             if slot - first_slot > SLEEVE_WINDOW_SLOTS or buys < 1 or sells > buys:
                 continue
             price = curve_price(curve)

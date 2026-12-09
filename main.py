@@ -36,21 +36,21 @@ SLEEVE_MIN_CAP_LAMPORTS = 12_000_000  # sleeve buys min(cap, stake) at a full st
 SIZING_HEADROOM_NUM, SIZING_HEADROOM_DEN = 100, 100  # no haircut: buy min(cap, stake)
 MAX_SLIPPAGE_BPS = 10_000            # curve math is exact; never refuse our own exit
 
-FRESH_SLOTS = 30                     # enter only this soon after the coin's first trade
+FRESH_SLOTS = 40                     # enter only this soon after the coin's first trade
 MIN_BUYS = 2                         # at least this many prints before we step in
 RISE_NUM, RISE_DEN = 100, 100        # price must not be below the first print
 ONE_SIDE_DIV = 3                     # sells must stay under buys // 3
 MIN_TRADES = 10                      # curve.trades at least this: real activity before we trust the read
 MIN_MARKUP_NUM, MIN_MARKUP_DEN = 115, 100  # quote reserves >=15% above the create-time level
-ENTRY_BUDGET = 20                    # hard cap on entries over the whole run: scarcity is survival
+ENTRY_BUDGET = 12                    # hard cap on entries over the whole run: scarcity is survival
 
 LADDER = ((1_100, 1_000, 1, 1),)     # +15%: exit all
-STOP_NUM, STOP_DEN = 960, 1_000      # -4%
-TSTOP_SLOTS = 90
+STOP_NUM, STOP_DEN = 920, 1_000      # -8%
+TSTOP_SLOTS = 150
 SLEEVE_SL_NUM, SLEEVE_SL_DEN = 850, 1_000   # sleeve hard stop
 SLEEVE_TP_NUM, SLEEVE_TP_DEN = 1_300, 1_000  # sleeve take profit
 SLEEVE_AGE_SLOTS = 150               # sleeve time stop
-SLEEVE_BUDGET = 30                   # sleeve entries over the run
+SLEEVE_BUDGET = 20                   # sleeve entries over the run
 SLEEVE_MAX_OPEN = 2                  # at most this many sleeve positions at once
 SLEEVE_GAP_SLOTS = 50                # pace sleeve entries
 SLEEVE_WINDOW_SLOTS = 40             # sleeve entry window from the coin's first trade

@@ -172,6 +172,11 @@ def on_batch(state, batch):
     candidates = []
     for e in batch["events"]:
         mint = e["mint"]
+        if e["event"] == "CreateEvent":
+            cq = int(e.get("virtual_quote_reserves", 0) or 0)
+            if mint not in seen:
+                seen[mint] = [slot, 0, 0, (0, 1), 0, cq]
+            continue
         if e["event"] != "TradeEvent":
             continue
         curve = state.curves.get(mint)
@@ -180,7 +185,7 @@ def on_batch(state, batch):
         price = curve_price(curve)
         v = seen.get(mint)
         if v is None:
-            seen[mint] = [slot, 1, 0, price, 0]
+            seen[mint] = [slot, 1, 0, price, 0, 0]
             continue
         lam = int(e.get("sol_amount", 0) or 0)
         if e.get("is_buy"):
@@ -197,7 +202,7 @@ def on_batch(state, batch):
             continue
         if curve.trades < MIN_TRADES:
             continue
-        create_quote = int(e.get("virtual_quote_reserves", 0) or 0)
+        create_quote = v[5] if len(v) > 5 else 0
         if create_quote <= 0 or \
            curve.virtual_quote_reserves * MIN_MARKUP_DEN < create_quote * MIN_MARKUP_NUM:
             continue
